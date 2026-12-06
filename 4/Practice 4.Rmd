@@ -1,0 +1,176 @@
+---
+title: "HTML practice 3"
+author: "Shaikh"
+date: "2025-11-26"
+output: 
+  html_document:
+    toc: true # stands for Table of Contents based on the headings in your document (# Heading 1, ## Heading 2, etc)
+    toc_float: true  # toc_float makes the table of contents float along the side of the page as you scroll.
+---
+
+```{r}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+ load("C:\\Users\\Shaikh\\Desktop\\ws 25-26\\MMA\\Exercise\\Practice\\MMA_Exercise_Rproject\\3\\MMA_Exercise_Session03_Workspace.RData")
+```
+
+```{r}
+ library(ggplot2)
+
+```
+
+```{r}
+my_ggplot <- ggplot(
+ data = my_data_frame,
+ aes(x = group,
+ y = variable_1))
+ my_ggplot
+
+```
+
+```{r}
+my_ggplot <- ggplot(
+ data = my_data_frame,
+ aes(x = group,
+ y = variable_1)) +
+ geom_boxplot(fill = c("blue", "red"))
+my_ggplot
+
+```
+
+```{r}
+ my_ggplot <- ggplot(
+ data = my_data_frame,
+ aes(x = group,
+ y = variable_1)) +
+ geom_boxplot(fill = c("blue", "red")) +
+ ylab("values") + 
+ggtitle("My first boxplot")
+```
+
+```{r}
+str(my_data_frame)
+my_data_frame$score <- NA
+```
+
+```{r}
+ for (i in 1:nrow(my_data_frame)) {
+ if (my_data_frame$variable_1[i] > 5) 
+   {
+ my_data_frame$score[i] <- "high"
+ } 
+ }
+ my_data_frame
+```
+
+```{r}
+for (i in 1:nrow(my_data_frame)) {
+ if (my_data_frame$variable_1[i] > 5) {
+ my_data_frame$score[i] <- "high"
+ } else {
+ my_data_frame$score[i] <- "low"
+ }
+ }
+ my_data_frame
+```
+
+```{r}
+ my_data_frame$score <- ifelse(my_data_frame$variable_1 > 5, "high", "low")
+ my_data_frame
+```
+
+```{r}
+library(dplyr)
+
+my_data_frame <- my_data_frame %>% 
+mutate(score = case_when(
+ variable_1 > 5 ~ "high",
+ .default = "low"
+ ))
+ my_data_frame
+```
+
+```{r}
+ my_data_frame$group_score <- NA
+ for (i in 1:nrow(my_data_frame)) {
+ if (my_data_frame$group[i] == "Group2" & my_data_frame$variable_1[i] > 5) {
+ my_data_frame$group_score[i] <- "top"
+ } else {
+ my_data_frame$group_score[i] <- "rest"
+ }
+ }
+
+my_data_frame
+
+```
+ 
+# Or
+ 
+```{r}
+my_data_frame$group_score <- ifelse(my_data_frame$group == "Group2" & 
+my_data_frame$variable_1 > 5, 
+"top", "rest")
+ my_data_frame
+```
+
+```{r}
+ my_data_frame <- my_data_frame %>% 
+mutate(group_score = case_when(
+ group == "Group2" & variable_1 > 5 ~ "top",
+ .default = "rest"
+ )
+ )
+ my_data_frame
+```
+
+```{r}
+ cor(my_data_frame$variable_1,
+ my_data_frame$variable_2,
+ method = "pearson")
+# Or 
+cor(my_data_frame$variable_1,
+ my_data_frame$variable_2)
+```
+
+```{r}
+my_correlation_matrix <- cor(my_data_frame[, c("variable_1", 
+"variable_2", 
+"variable_3", 
+"variable_4")])
+ 
+my_correlation_matrix
+
+class(my_correlation_matrix)
+ 
+```
+
+```{r}
+ my_correlation_matrix <- my_data_frame %>%
+ select(starts_with("variable_")) %>%
+ cor()
+ my_correlation_matrix
+
+```
+
+```{r}
+library(corrplot)
+corrplot(my_correlation_matrix)
+```
+
+```{r}
+library(psych)
+ psych::alpha(my_data_frame[, c("variable_1", 
+"variable_2", 
+"variable_3", 
+"variable_4")])
+```
+
+# Or
+```{r}
+my_data_frame %>%
+ select(starts_with("variable_")) %>%
+ psych::alpha()
+```
+

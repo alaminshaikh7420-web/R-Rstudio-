@@ -1,0 +1,105 @@
+---
+title: "HTML practice 3"
+author: "Shaikh"
+date: "2025-11-26"
+output: 
+  html_document:
+    toc: true # stands for Table of Contents based on the headings in your document (# Heading 1, ## Heading 2, etc)
+    toc_float: true  # toc_float makes the table of contents float along the side of the page as you scroll.
+---
+
+```{r}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+ if (!"pacman" %in% rownames(installed.packages())) install.packages("pacman")
+ library(pacman)
+ pacman::p_load(car, haven, kableExtra, knitr, labelled, tidyselect, tidyverse, 
+pwr, PowerUpR, Superpower, PASSED, ggpubr, rstatix, PMCMRplus, 
+parameters, effectsize, psych, questionr, rcompanion, ggplot2)
+```
+
+```{r}
+load("C:\\Users\\Shaikh\\Desktop\\ws 25-26\\MMA\\Exercise\\Practice\\MMA_Exercise_Rproject\\6/MMA_Exercise_Session06_Workspace.RData")
+```
+
+```{r}
+ theme_set(
+ theme_classic() +
+ theme(legend.position = "top"))
+
+ barplot_satisfaction_status_gender <- ggplot(
+ data = Oddjob,
+ aes(x = interaction(as_factor(status), as_factor(gender)),
+ y = overall_sat)) +
+   
+ geom_bar(position = "dodge", fill = rep(c("#0D0DFF", "#90867C", "#CFC83D"), 2),
+ stat = "summary", fun = "mean",
+ width = 0.5) +
+   
+ geom_jitter(position = position_jitter(0.2), color = "black", size = 0.5) + 
+
+scale_y_continuous(sec.axis = dup_axis(label = NULL,
+name = NULL),
+expand = expansion(mult = c(0, 0)),
+breaks = pretty(c(0, 7), n = 5),
+limits = c(0, 9)) +
+   
+ylab("Overall price/performance satisfaction scores") + 
+   
+guides(fill = guide_legend(title = "Traveler status")) +
+   
+ggtitle("Barplot of price/performance satisfaction scores by gender and
+traveler status") +
+   
+ theme(axis.title.x=element_blank(),
+ axis.text.x=element_blank()) +
+   
+annotate("text", c(2, 5), y = 8.5, label = c("Female", "Male"), size = 6) +
+   
+annotate("text", 1:6, y = 8, label = rep(c("Blue", "Silver", "Gold"), 2))
+barplot_satisfaction_status_gender
+
+```
+
+```{r}
+Oddjob %>%
+ group_by(status, gender) %>%
+ summarise(
+ mean = mean(overall_sat),
+ SD = sd(overall_sat),
+ n = n())
+```
+
+```{r}
+Oddjob %>%
+group_by(status, gender) %>%
+shapiro_test(overall_sat)
+```
+
+```{r}
+ltabs(~status+gender, Oddjob) %>% 
+kable()
+```
+
+```{r}
+Oddjob %>%
+ leveneTest(overall_sat ~ to_factor(status) * to_factor(gender), data = .)
+
+```
+
+```{r}
+two_way_anova <- Oddjob %>% 
+anova_test(overall_sat ~ to_factor(status) * to_factor(gender), 
+type = 3, detailed = TRUE)
+get_anova_table(two_way_anova)
+```
+
+```{r}
+one_way_anova_gender <- Oddjob %>% 
+anova_test(overall_sat ~ to_factor(gender), 
+type = 3, detailed = TRUE)
+ get_anova_table(one_way_anova_gender)
+```
+

@@ -1,0 +1,169 @@
+---
+title: "HTML practice 3"
+author: "Shaikh"
+date: "2025-11-26"
+output: 
+  html_document:
+    toc: true # stands for Table of Contents based on the headings in your document (# Heading 1, ## Heading 2, etc)
+    toc_float: true  # toc_float makes the table of contents float along the side of the page as you scroll.
+---
+
+```{r}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+load("C:\\Users\\Shaikh\\Desktop\\ws 25-26\\MMA\\Exercise\\Practice\\MMA_Exercise_Rproject\\2\\MMA_Exercise_Session02_Workspace.RData")
+```
+
+```{r}
+my_data_frame <- data.frame(
+ my_factor = my_factor,
+ my_vector_1 = my_vector_1,
+ my_vector_2 = my_vector_2,
+ my_vector_3 = my_vector_3)
+
+ str(my_data_frame)
+```
+
+```{r}
+ names(my_data_frame) <- c("group",
+ "variable_1",
+ "variable_2",
+ "variable_3")
+ names(my_data_frame)
+```
+
+# Add the variable variable_4 to the data frame
+
+```{r}
+my_data_frame <- data.frame(my_data_frame, 
+variable_4 = log(my_data_frame$variable_3))
+my_data_frame
+# Or
+my_data_frame$variable_4 <- log(my_data_frame$variable_3)
+# Or
+library(dplyr)
+my_data_frame <- my_data_frame %>% 
+mutate(variable_4 = log(variable_3))
+my_data_frame
+```
+
+```{r}
+ my_data_frame$variable_4[c(1, 2)] <- 0.5
+names(my_data_frame)
+#Alternatively
+my_data_frame[c(1, 2), 5]
+my_data_frame[, 2:5]
+
+# Or
+ my_data_frame %>%
+ select(starts_with("variable"))
+
+```
+
+```{r}
+ my_data_frame$group == "Group1"
+# Select only "Group1" 
+my_data_frame[my_data_frame$group == "Group1",]
+# Or 
+my_data_frame %>%
+ filter(group == "Group1")
+```
+
+```{r}
+ my_list <- list(
+ description = "This is my first list",
+ my_data_frame = my_data_frame,
+ my_vector_2 = my_vector_2
+ )
+class(my_list$description)
+length(my_list)
+str(my_list)
+length(my_list$my_data_frame)
+ is.list(my_list$my_data_frame)
+ is.data.frame(my_list$my_data_frame)
+```
+
+```{r}
+my_list$my_data_frame$variable_1
+
+my_list$my_vector_2
+
+my_list$my_data_frame$variable_1 == my_list$my_vector_2
+
+my_list$my_boolean <- my_list$my_data_frame$variable_1 == my_list$my_vector_2
+
+my_list$my_boolean
+```
+
+```{r}
+library(openxlsx)
+write.xlsx(my_list$my_data_frame, 
+file = "C:\\Users\\Shaikh\\Desktop\\ws 25-26\\MMA\\Exercise\\Practice\\MMA_Exercise_Rproject\\3/my_data_frame.xlsx")
+```
+
+```{r}
+mtcars
+?mtcars
+library(tidyverse)
+mtcars_tb <- tibble(car_model = rownames(mtcars), 
+mtcars)
+
+mtcars_tb$car_model <- as.factor(mtcars_tb$car_model)
+levels(mtcars_tb$car_model)
+
+table(mtcars_tb$car_model)
+
+mean(mtcars_tb$hp, na.rm = TRUE)
+```
+
+```{r}
+cars_list <- list(
+ mtcars_tb = mtcars_tb,
+ mean_hp = mean(mtcars_tb$hp, na.rm = TRUE))
+
+rm(mtcars_tb)
+
+str(cars_list)
+
+names(cars_list)
+
+colnames(cars_list$mtcars_tb)
+
+cars_list$mean_hp
+cars_list$mtcars_tb <- cars_list$mtcars_tb %>%
+ mutate(hp_abovemean = hp > cars_list$mean_hp)
+
+library(dplyr)
+
+cars_list$mtcars_tb %>% select(hp_abovemean)
+
+ cars_list$mtcars_tb %>%
+ filter(str_detect(car_model, "Merc"))
+ # Or
+ cars_list$mtcars_tb %>%
+ filter(grepl("Merc", car_model))
+
+```
+
+```{r}
+ merc_tb <- cars_list$mtcars_tb %>%
+ filter(str_detect(car_model, "Merc"))
+ merc_tb
+ 
+  sum(merc_tb$hp_abovemean) / nrow(merc_tb)
+ # Or
+   prop.table(table(merc_tb$hp_abovemean))
+```
+
+```{r}
+write.xlsx(merc_tb, file = "C:\\Users\\Shaikh\\Desktop\\ws 25-26\\MMA\\Exercise\\Practice\\MMA_Exercise_Rproject\\3/merc_tb.xlsx")
+```
+
+```{r}
+mercedes_tb <- read.xlsx("C:\\Users\\Shaikh\\Desktop\\ws 25-26\\MMA\\Exercise\\Practice\\MMA_Exercise_Rproject\\3/merc_tb.xlsx")
+
+save.image("MMA_Exercise_Session03_Workspace.RData")
+```
+

@@ -1,0 +1,172 @@
+---
+title: "HTML practice 3"
+author: "Shaikh"
+date: "2025-11-26"
+output: 
+  html_document:
+    toc: true # stands for Table of Contents based on the headings in your document (# Heading 1, ## Heading 2, etc)
+    toc_float: true  # toc_float makes the table of contents float along the side of the page as you scroll.
+---
+
+```{r}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+```{r}
+ if (!"pacman" %in% rownames(installed.packages())) install.packages("pacman")
+ library(pacman)
+ pacman::p_load(haven, kableExtra, knitr, labelled, tidyverse, psych,
+ modelsummary, ggpubr, ggstatsplot, questionr, naniar,
+ GPArotation, lavaan)
+
+```
+
+
+```{r}
+Oddjob <- readRDS("C:\\Users\\Shaikh\\Desktop\\ws 25-26\\MMA\\Exercise\\mma_datasets_r_format/Oddjob.rds")
+```
+
+```{r}
+Oddjob %>%
+select(s_1, s_2, s_3, s_4, s_5, s_6, s_7, s_8) %>%
+psych::describe()
+```
+
+
+```{r}
+Oddjob %>%
+select(s_1, s_2, s_3, s_4, s_5, s_6, s_7, s_8) %>%
+miss_case_table()
+
+```
+
+```{r}
+data_PCA_example <- Oddjob %>%
+select(s_1, s_2, s_3, s_4, s_5, s_6, s_7, s_8) %>% drop_na()
+```
+
+
+```{r}
+data_PCA_example %>%
+ corr.test(adjust = "bonferroni")
+
+```
+
+
+```{r}
+data_PCA_example %>%
+ ggcorrmat(p.adjust.method = "bonferroni")
+
+```
+
+
+```{r}
+data_PCA_example %>% cortest.bartlett()
+```
+
+
+```{r}
+data_PCA_example %>% KMO()
+
+```
+
+
+```{r}
+PCA_results_unrotated_full <- data_PCA_example %>% 
+principal(
+ rotate = "none",
+ nfactors = 8)
+ PCA_results_unrotated_full
+
+```
+
+
+```{r}
+dev.new(width = 7, height = 5)
+data_PCA_example %>% scree()
+
+```
+
+
+```{r}
+dev.new(width = 7, height = 5)
+data_PCA_example %>% fa.parallel(n.iter = 500)
+
+```
+
+
+```{r}
+PCA_results_unrotated <- data_PCA_example %>% principal(
+ rotate = "none",
+ nfactors = 2)
+ PCA_results_unrotated
+
+```
+
+
+```{r}
+PCA_results <- data_PCA_example %>% principal(
+ rotate = "varimax",
+ nfactors = 2)
+ PCA_results
+
+```
+
+
+```{r}
+ fa.diagram(PCA_results,
+ digits = 3,
+ simple = FALSE,
+ cut = 0.5)
+
+```
+
+
+```{r}
+dev.new(width = 7, height = 5)
+PCA_results %>% fa.plot(labels = attributes(.$loadings)$dimnames[[1]])
+```
+
+
+```{r}
+dev.new(width = 7, height = 5)
+PCA_results %>% biplot.psych(x = ., smoother = TRUE)
+```
+
+
+```{r}
+for(i in names(data_PCA_example)) {
+ print(label_attribute(data_PCA_example[[i]]))}
+```
+
+
+```{r}
+ PCA_results
+```
+
+
+```{r}
+ PCA_results$communality
+```
+
+
+```{r}
+sum(PCA_results$communality < .5)
+```
+
+
+```{r}
+PCA_results$residual %>% round(digits = 3)
+```
+
+
+```{r}
+residuals <- PCA_results$residual %>% lowerMat(digits = 3)
+```
+
+
+```{r}
+PCA_results$scores %>% head()
+```
+

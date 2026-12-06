@@ -1,0 +1,225 @@
+---
+title: "HTML practice 3"
+author: "Shaikh"
+date: "2025-11-26"
+output: 
+  html_document:
+    toc: true # stands for Table of Contents based on the headings in your document (# Heading 1, ## Heading 2, etc)
+    toc_float: true  # toc_float makes the table of contents float along the side of the page as you scroll.
+---
+
+```{r}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(car)
+library(rstatix)
+```
+
+
+```{r}
+if (!"pacman" %in% rownames(installed.packages())) install.packages("pacman")
+ library(pacman)
+ pacman::p_load(tidyverse, dplyr, labelled, 
+questionr, kableExtra, effectsize)
+```
+
+```{r}
+load("C:\\Users\\Shaikh\\Desktop\\ws 25-26\\MMA\\Exercise\\Practice\\MMA_Exercise_Rproject\\5\\MMA_Exercise_Session05_Workspace.RData")
+
+```
+
+```{r}
+Oddjob %>%
+ select(overall_sat, gender, status) %>%
+ questionr::describe()
+```
+
+```{r}
+ is.numeric(Oddjob$overall_sat)
+print(Oddjob$overall_sat[1:10])
+```
+
+```{r}
+theme_set(
+ theme_classic() +
+ theme(legend.position = "top"))
+
+ barplot_satisfaction_gender <- ggplot(Oddjob, 
+aes(x = as_factor(gender),
+ y = overall_sat)) +
+ 
+   geom_bar(position = "dodge", fill = "lightgray",
+ stat = "summary", fun = "mean",
+ width = 0.5) +
+ 
+   geom_jitter(position = position_jitter(0.2), color = "black", size = 0.5) + 
+scale_y_continuous(sec.axis = dup_axis(label = NULL,
+ name = NULL),
+ expand = expansion(mult = c(0, 0)),
+ breaks = pretty(c(0, 7), n = 5),
+ limits = c(0, 9)) + 
+
+   xlab("Gender") +
+ 
+   ylab("Overall price/performance satisfaction scores") + 
+
+   ggtitle("Barplot of price/performance satisfaction scores by gender")
+ 
+ barplot_satisfaction_gender
+
+```
+
+```{r}
+Oddjob %>%
+ group_by(gender) %>%
+ summarise(
+ mean = mean(overall_sat),
+ SD = sd(overall_sat),
+ n = n())
+
+```
+
+```{r}
+table(Oddjob$gender)
+
+leveneTest(overall_sat ~ to_factor(gender), data = Oddjob)
+
+```
+
+```{r}
+t.test(
+ data = Oddjob, 
+overall_sat ~ gender,
+ var.equal = TRUE,
+ alternative = "two.sided"
+ )
+```
+
+```{r}
+oneway.test(
+ formula = overall_sat ~ as_factor(gender),
+ var.equal = TRUE,
+ data = Oddjob)
+```
+
+```{r}
+ Oddjob %>%
+ group_by(gender) %>%
+ summarise(
+ mean = mean(overall_sat),
+ SD = sd(overall_sat),
+ n = n())
+```
+
+```{r}
+barplot_satisfaction_status <- ggplot(Oddjob, 
+aes(x = as_factor(status),
+ y = overall_sat)) +
+  
+ geom_bar(position = "dodge", fill = c("#0D0DFF", "#90867C", "#CFC83D"),
+ stat = "summary", fun = "mean",
+ width = 0.5) +
+  
+ geom_jitter(position = position_jitter(0.2), color = "black", size = 0.5) + 
+  
+scale_y_continuous(sec.axis = dup_axis(label = NULL,
+ name = NULL),
+ expand = expansion(mult = c(0, 0)),
+ breaks = pretty(c(0, 7), n = 5),
+ limits = c(0, 9)) + 
+xlab("Traveler status") +
+ ylab("Overall price/performance satisfaction scores") + 
+  
+guides(fill="none") +
+  
+ ggtitle("Barplot of price/performance satisfaction scores by traveler status")
+ barplot_satisfaction_status
+```
+
+```{r}
+Oddjob %>%
+ group_by(status) %>%
+ summarise(
+ mean = mean(overall_sat),
+ SD = sd(overall_sat),
+ n = n())
+
+```
+
+```{r}
+
+Oddjob %>%
+ group_by(status) %>%
+ shapiro_test(overall_sat)
+```
+
+```{r}
+ table(Oddjob$status)
+
+```
+
+```{r}
+
+# The original code makes error due to installation or loading packages
+
+Oddjob %>%
+ leveneTest(overall_sat ~ to_factor(status), data = .)
+```
+
+```{r}
+ oneway.test(
+ formula = overall_sat ~ as_factor(status),
+ var.equal = TRUE,
+ data = Oddjob)
+```
+
+```{r}
+ ANOVA_satisfaction_status <- aov(
+ formula = overall_sat ~ as_factor(status),
+ data = Oddjob
+ )
+ summary(ANOVA_satisfaction_status)
+```
+
+```{r}
+get_anova_table(rstatix::anova_test(
+ data = Oddjob,
+ dv = overall_sat,
+ between = status
+ ))
+
+```
+
+```{r}
+ Oddjob %>%
+ group_by(status) %>%
+ summarise(
+ mean = mean(overall_sat),
+ SD = sd(overall_sat),
+ n = n())
+```
+
+```{r}
+
+TukeyHSD(aov(overall_sat ~ as.factor(status), data = Oddjob))
+
+# The following makes error
+
+#Oddjob %>%
+#tukeyTest(overall_sat ~ to_factor(status), 
+#p.adjust.methods = "holm",
+#data = .)
+```
+
+```{r}
+ oneway.test(
+ formula = overall_sat ~ status,
+ var.equal = TRUE,
+ data = Oddjob) %>% 
+effectsize::eta_squared()
+
+
+```
+

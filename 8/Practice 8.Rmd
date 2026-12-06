@@ -1,0 +1,158 @@
+---
+title: "HTML practice 3"
+author: "Shaikh"
+date: "2025-11-26"
+output: 
+  html_document:
+    toc: true # stands for Table of Contents based on the headings in your document (# Heading 1, ## Heading 2, etc)
+    toc_float: true  # toc_float makes the table of contents float along the side of the page as you scroll.
+---
+
+```{r}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+ if (!"pacman" %in% rownames(installed.packages())) install.packages("pacman")
+ library(pacman)
+ pacman::p_load(car, haven, kableExtra, knitr, labelled, tidyverse, pwr, 
+rstatix, questionr, psych, modelsummary, ggpubr, lmtest, 
+ggstatsplot, GGally, boot, lm.beta, naniar, Metrics)
+```
+
+```{r}
+Oddjob <- readRDS("C:\\Users\\Shaikh\\Desktop\\ws 25-26\\MMA\\Exercise\\mma_datasets_r_format/Oddjob.rds")
+```
+
+```{r}
+ Oddjob %>% 
+select(commitment, com_1, com_2, com_3,
+ s_9, s_10, s_19, s_21, s_23,
+ age, gender, status) %>% 
+str()
+
+```
+
+```{r}
+ Oddjob %>%
+ select(commitment, s_9, s_10, s_19, s_21, s_23, age, gender, status) %>%
+ psych::describe()
+```
+
+```{r}
+ Oddjob %>%
+ select(gender, status) %>%
+ questionr::describe()
+
+```
+
+```{r}
+Oddjob %>%
+ select(commitment, s_9, s_10, s_19, s_21, s_23, age, gender, status) %>%
+ miss_case_table()
+```
+
+```{r}
+ Oddjob %>%
+ select(commitment, s_9, s_10, s_19, s_21, s_23, age, gender, status) %>%
+ psych::describe()
+```
+
+```{r}
+is.numeric(Oddjob$commitment)
+```
+
+```{r}
+regression_results <- Oddjob %>% 
+lm(formula = commitment ~ 
+s_9 + s_10 + s_19 + s_21 + s_23 + 
+age + to_factor(gender) + to_factor(status))
+
+regression_results %>% vif()
+```
+
+```{r}
+Oddjob %>%
+ select(commitment, s_23) %>%
+ ggpairs()
+```
+
+```{r}
+Oddjob %>%
+ select(commitment, s_9, s_10, s_19, s_21, s_23, age, gender, status) %>%
+ ggpairs()
+
+```
+
+```{r}
+regression_results %>% resettest()
+```
+
+```{r}
+ regression_results %>% bptest()
+```
+
+```{r}
+regression_results %>% durbinWatsonTest()
+```
+
+```{r}
+ regression_results$residuals %>% as_tibble() %>% 
+gghistostats(
+ data = .,
+ x = value,
+ bf.message = FALSE, 
+normal.curve = TRUE,
+ results.subtitle = FALSE
+ )
+
+```
+
+```{r}
+ regression_results$residuals %>% shapiro_test()
+```
+
+```{r}
+regression_results %>% 
+summary()
+```
+
+```{r}
+regression_results %>% lm.beta() %>% summary()
+
+```
+
+```{r}
+Oddjob_complete <- Oddjob %>% drop_na()
+```
+
+```{r}
+bootstrapped_regression_results <- lm(
+ formula = commitment ~ s_9 + s_10 + s_19 + s_21 + s_23 + 
+age + to_factor(gender) + to_factor(status), 
+data = Oddjob_complete) %>% 
+car::Boot(R = 10000)
+confint(bootstrapped_regression_results)
+```
+
+```{r}
+Oddjob_id <- Oddjob %>% mutate(id = row_number())
+Oddjob_estimation <- Oddjob_id %>% sample_frac(.70)
+Oddjob_validation <- anti_join(Oddjob_id, Oddjob_estimation, by = 'id')
+```
+
+```{r}
+regression_results_estimation <- Oddjob_estimation %>% 
+lm(formula = commitment ~ s_9 + s_10 + s_19 + s_21 + s_23 + 
+age + to_factor(gender) + to_factor(status))
+
+regression_results_validation <- Oddjob_validation %>% 
+lm(formula = commitment ~ s_9 + s_10 + s_19 + s_21 + s_23 + 
+age + to_factor(gender) + to_factor(status))
+
+list(estimation = regression_results_estimation, 
+validation = regression_results_validation) %>% 
+map(~ summary(object = .))
+
+```
+

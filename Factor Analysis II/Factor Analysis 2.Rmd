@@ -1,0 +1,65 @@
+---
+title: "HTML practice 3"
+author: "Shaikh"
+date: "2025-11-26"
+output: 
+  html_document:
+    toc: true # stands for Table of Contents based on the headings in your document (# Heading 1, ## Heading 2, etc)
+    toc_float: true  # toc_float makes the table of contents float along the side of the page as you scroll.
+---
+
+```{r}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+```{r}
+if (!"pacman" %in% rownames(installed.packages())) install.packages("pacman")
+library(pacman)
+pacman::p_load(haven, kableExtra, knitr, labelled, tidyverse, psych,
+modelsummary, ggpubr, ggstatsplot, questionr, naniar,
+GPArotation, lavaan)
+```
+
+```{r}
+PAF_results_unrotated <- data_PCA_example %>% 
+psych::fa(
+rotate = "none",
+nfactors = 2,
+fm = "pa")
+PAF_results_unrotated
+
+```
+
+```{r}
+PCA_results_unrotated
+
+```
+
+```{r}
+PAF_results <- data_PCA_example %>% 
+psych::fa(
+rotate = "varimax",
+nfactors = 2,
+fm = "pa")
+PAF_results
+
+```
+
+```{r}
+PAF_results$loadings["s_3","PA1"]^2 + PAF_results$loadings["s_3","PA2"]^2
+```
+
+```{r}
+1 - PAF_results$communality["s_3"]
+```
+
+```{r}
+1 - PAF_results$communality["s_5"]
+```
+
+```{r}
+sum(PAF_results$loadings[,"PA1"]^2)
+```
+
+

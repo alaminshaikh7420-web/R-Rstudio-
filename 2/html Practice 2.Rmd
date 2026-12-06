@@ -1,0 +1,88 @@
+---
+title: "HTML practice 2"
+author: "Shaikh"
+date: "2025-11-21"
+output: 
+  html_document:
+    toc: true # stands for Table of Contents based on the headings in your document (# Heading 1, ## Heading 2, etc)
+    toc_float: true  # toc_float makes the table of contents float along the side of the page as you scroll.
+---
+
+# toc: true 
+# toc_float: true 
+```{r}
+knitr::opts_chunk$set(echo = TRUE)
+
+```
+
+```{r}
+my_vector_1 <- 1:10
+my_vector_2 <- rep(1:5, times = 2)
+my_vector_3 <- rep(1:5, each = 2)
+my_chr <- rep(c("Group1", "Group2"), times = 5)
+my_chr[c(9, 10)] <- c("Gr1", "Gr2")
+my_factor <- as.factor(my_chr)
+levels(my_factor)
+table(my_factor)
+
+```
+
+```{r}
+my_factor <- factor(my_chr, 
+          levels = c("Group1", "Gr1", "Group2", "Gr2"),
+          labels = c("Group1", "Group1", "Group2", "Group2"))
+
+levels(my_factor)
+table(my_factor)
+```
+
+```{r}
+red_pill <- cbind(my_vector_1, my_vector_2, my_vector_3)
+
+is.matrix(red_pill)
+
+class(red_pill)
+
+blue_pill <- red_pill # Its a copy, Not replacement
+blue_pill[, 1] <- 10:1
+blue_pill
+blue_pill <- cbind(10:1, red_pill[, c(2, 3)])
+colnames(blue_pill)
+colnames(blue_pill)[1] <- "my_vector_1"
+colnames(blue_pill)
+blue_pill[, 2] <- blue_pill[, 2] * 2
+blue_pill
+```
+
+```{r}
+ morpheus <- blue_pill[, c(1, 2)]
+ morpheus
+ morpheus <- blue_pill[, -3]
+ morpheus
+```
+
+```{r}
+ my_matrix <- matrix(
+ data = 1:100,
+ nrow = 10, ncol = 10,
+ byrow = TRUE
+ )
+```
+
+```{r}
+my_matrix[, c(1, 10)]
+my_matrix <- my_matrix[, 10:1]
+my_matrix
+saveRDS(my_matrix, file = "my_matrix.rds")
+readRDS("my_matrix.rds")
+is.matrix(readRDS("my_matrix.rds"))
+
+my_matrix_vector <- c(readRDS("my_matrix.rds")[, 1:10])
+which.min(my_matrix_vector)
+
+```
+
+```{r}
+save.image("MMA_Exercise_Session02_Workspace.RData")
+```
+

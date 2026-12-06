@@ -1,0 +1,84 @@
+---
+title: "HTML practice 3"
+author: "Shaikh"
+date: "2025-11-26"
+output: 
+  html_document:
+    toc: true # stands for Table of Contents based on the headings in your document (# Heading 1, ## Heading 2, etc)
+    toc_float: true  # toc_float makes the table of contents float along the side of the page as you scroll.
+---
+
+```{r}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+load("C:\\Users\\Shaikh\\Desktop\\ws 25-26\\MMA\\Exercise\\Practice\\MMA_Exercise_Rproject\\8\\MMA_Exercise_Session08_Workspace.RData")
+```
+
+```{r}
+if (!"pacman" %in% rownames(installed.packages())) install.packages("pacman")
+ library(pacman)
+ pacman::p_load(car, haven, kableExtra, knitr, labelled, tidyverse, pwr, 
+rstatix, questionr, psych, modelsummary, ggpubr, lmtest, 
+ggstatsplot, GGally, boot, lm.beta, naniar, Metrics)
+```
+
+```{r}
+regression_results <- Oddjob %>% 
+lm(formula = commitment ~ 
+s_9 + s_10 + s_19 + s_21 + s_23 + 
+age + to_factor(gender) + to_factor(status))
+summary(regression_results)
+
+```
+
+```{r}
+str(regression_results)
+
+regression_results$coefficients["(Intercept)"]
+```
+
+```{r}
+regression_results %>% 
+predict.lm(
+ newdata = data.frame(
+ s_9 = 50, s_10 = 50, s_19 = 50, s_21 = 50, s_23 = 50,
+ age = 35, gender = "male", status = "Silver"),
+ interval = "prediction",
+ level = 0.95
+ )
+```
+
+```{r}
+ psych::describe(Oddjob$s_14)
+
+regression_results_s14age <- Oddjob %>% 
+lm(formula = commitment ~ 
+s_14 + age)
+summary(regression_results_s14age)
+
+```
+
+```{r}
+regression_results_s14age_mod <- Oddjob %>% 
+lm(formula = commitment ~ 
+s_14 * age) 
+summary(regression_results_s14age_mod)
+
+```
+
+```{r}
+anova(regression_results_s14age, regression_results_s14age_mod)
+
+```
+
+```{r}
+regression_results_s14age_mod %>% 
+predict.lm(
+newdata = data.frame(s_14 = 75, age = 35),
+interval = "prediction",
+level = 0.95
+ )
+```
+

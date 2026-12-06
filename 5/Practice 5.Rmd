@@ -1,0 +1,69 @@
+---
+title: "HTML practice 3"
+author: "Shaikh"
+date: "2025-11-26"
+output: 
+  html_document:
+    toc: true # stands for Table of Contents based on the headings in your document (# Heading 1, ## Heading 2, etc)
+    toc_float: true  # toc_float makes the table of contents float along the side of the page as you scroll.
+---
+
+```{r}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+ if (!"pacman" %in% rownames(installed.packages())) install.packages("pacman")
+ library(pacman)
+ pacman::p_load(tidyverse, dplyr, labelled, 
+questionr, kableExtra, effectsize)
+```
+
+```{r}
+Oddjob <- readRDS("C:\\Users\\Shaikh\\Desktop\\ws 25-26\\MMA\\Exercise\\mma_datasets_r_format/Oddjob.rds")
+
+ class(Oddjob)
+ 
+ str(Oddjob) # Not a Good Overview
+ 
+ names(Oddjob) # Good Overview
+ 
+ # Or
+ 
+View(Oddjob)
+```
+
+```{r}
+val_labels(Oddjob$gender)
+
+val_labels(Oddjob$flight_type)
+
+table(Oddjob$gender, Oddjob$flight_type)
+```
+
+```{r}
+ltabs(~gender+flight_type, Oddjob) %>% 
+kable()
+```
+
+```{r}
+ Chi_square_test_gender_flighttype <- chisq.test(x = Oddjob$gender,
+ y = Oddjob$flight_type,
+ correct = FALSE)
+ Chi_square_test_gender_flighttype
+
+```
+
+```{r}
+str(Chi_square_test_gender_flighttype)
+
+Chi_square_test_gender_flighttype$observed
+```
+
+```{r}
+Chi_square_test_gender_flighttype$observed %>% 
+effectsize::phi() %>% 
+interpret(rules = "cohen1988")
+```
+
+
